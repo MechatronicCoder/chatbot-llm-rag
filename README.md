@@ -1,17 +1,21 @@
 # chatbot-llm-rag
 
-Librero virtual para una librería de novelas y libros juveniles: fantasía, ciencia ficción, terror, misterio, romance, clásicos y algunos ensayos. Entiende lo que busca el cliente ("algo de terror para mi sobrino de 13 años", "un misterio donde los invitados quedan aislados en una isla"), recomienda libros del catálogo, los reserva y los cobra dentro del chat, y responde dudas de envíos, cambios y reclamos citando el documento de donde sale cada respuesta.
+Librero virtual para una librería de novelas y libros juveniles: fantasía, ciencia ficción, terror, misterio, romance, clásicos y algunos ensayos. Entiende lo que busca el cliente ("algo de terror para mi sobrino de 13 años", "un misterio donde los invitados quedan aislados en una isla"), recomienda libros del catálogo, arma el carrito y reserva el pedido dentro del chat (el cliente paga con un botón), y responde dudas de envíos, cambios y reclamos citando el documento de donde sale cada respuesta.
 
 [![CI](https://github.com/MechatronicCoder/chatbot-llm-rag/actions/workflows/ci.yml/badge.svg)](https://github.com/MechatronicCoder/chatbot-llm-rag/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.12%20%7C%203.13-blue)
 ![FastAPI](https://img.shields.io/badge/FastAPI-backend-009688)
 ![Azure Container Apps](https://img.shields.io/badge/Azure-Container%20Apps-0078D4)
 
+Proyecto final del curso Diseño e Implementación de Chatbots (Diploma AI Engineer, DMC Institute), hecho por William Fabián Huamán Huamán, Carlos Gabriel Cabrera Gallardo, Jesús Alcócer Núñez y Heidi Vanessa Murillo Lazaro (ver [Equipo](#equipo)).
+
+Demo publicada: https://chatbotrag-app.blueriver-085a7487.eastus.azurecontainerapps.io (pide el usuario y la clave de la demo, que entrega el equipo). Para correrlo en una computadora propia, ver [Inicio rápido](#inicio-rápido).
+
 ## Contenido
 
 1. [Problema y propuesta](#problema-y-propuesta)
 2. [Qué hace y qué no hace](#qué-hace-y-qué-no-hace)
-3. [Demo rápida](#demo-rápida)
+3. [Inicio rápido](#inicio-rápido)
 4. [Arquitectura](#arquitectura)
 5. [Recorrido de un mensaje](#recorrido-de-un-mensaje)
 6. [Recomendación de libros](#recomendación-de-libros)
@@ -43,7 +47,7 @@ La propuesta combina varias fuentes de verdad y deja al modelo de lenguaje solo 
 | Pregunta frecuente ("¿cuánto cuesta el envío?") | Respuesta fija y verificada | Rápida, sin costo de tokens y sin riesgo de inventar |
 | "Quiero algo para…" | Recomendador híbrido sobre el catálogo | Solo ofrece libros que existen y tienen stock |
 | Un título, autor o ISBN concreto | Búsqueda en el catálogo | El precio y el stock salen de la base, no del modelo |
-| Reservar, cobrar, consultar o cancelar | El LLM llamando herramientas que escriben en la base | Stock descontado en la misma transacción |
+| Armar el carrito, reservar, consultar o cancelar | El LLM llamando herramientas que escriben en la base; el pago lo confirma el cliente con un botón | Montos calculados por el sistema y stock descontado en la misma transacción |
 | Políticas y derechos del consumidor | El LLM con fragmentos recuperados de los documentos (RAG) | La respuesta cita documento y sección o página |
 | Datos sensibles, manipulación o piratería | Filtros de seguridad, antes del modelo | La tarjeta nunca llega al modelo, a la base ni al log |
 
@@ -54,7 +58,9 @@ El caso es la Librería Letra Viva, con un catálogo de 200 libros con precios e
 Qué hace:
 
 - Pide usuario y clave antes de usar el chat, con intentos limitados contra bots, para que nadie más gaste el crédito de los modelos (ver [Seguridad](#seguridad)).
-- Sigue el flujo completo de venta en el chat: entender qué busca el cliente, recomendar o encontrar libros, mostrar la ficha, reservar, cobrar y confirmar.
+- Sigue el flujo completo de venta en el chat: entender qué busca el cliente, recomendar o encontrar libros, mostrar la ficha, armar el carrito, reservar y pagar con un botón. El modelo no puede cobrar.
+- Revisa cada respuesta del modelo antes de mostrarla (mundo cerrado): solo nombra libros, precios, pedidos y pagos que existen, y no responde temas ajenos a la librería.
+- Tiene una tienda (`tienda.html`) con las portadas de los libros, búsqueda, filtros y ficha; «Comprar» abre el chat con el ISBN exacto del libro.
 - Recomienda libros por significado, filtrando por edad y stock y ordenando por parecido y valoración (ver [Recomendación de libros](#recomendación-de-libros)).
 - Pregunta la edad del lector cuando el libro es para un niño o un joven y no la sabe.
 - Sugiere una sola vez un libro similar después de una reserva (venta cruzada).
@@ -69,60 +75,92 @@ Qué no hace, a propósito:
 - No inventa libros: solo recomienda y vende lo que devolvió una herramienta.
 - No permite que el cliente califique libros: usa la valoración que trae el catálogo.
 - No tiene cuentas por cliente: hay un único acceso de demo (usuario y clave) que protege toda la app, y el identificador del cliente viene del navegador. Es suficiente para una demo, no para producción.
-- No procesa pagos reales: el cobro registra el pago en la base de datos.
+- No procesa pagos reales: el botón «Pagar» registra un pago simulado en la base de datos.
 - No persiste datos entre reinicios en Azure: SQLite vive en el disco del contenedor (ver [decisión 0003](docs/decisiones/0003-sqlite-con-una-replica.md)).
 - No ayuda a conseguir copias no autorizadas de libros.
 
-## Demo rápida
+## Inicio rápido
 
-Con Docker Desktop instalado, desde una terminal:
+Para correrlo en una computadora propia hacen falta [Git](https://git-scm.com/downloads) y [Docker Desktop](https://www.docker.com/products/docker-desktop/) abierto. No hace falta instalar Python ni tener claves.
 
-```powershell
-git clone https://github.com/MechatronicCoder/chatbot-llm-rag.git
-cd chatbot-llm-rag
-Copy-Item .env.example .env      # en macOS/Linux: cp .env.example .env
-docker compose up --build
-```
+1. Clonar el repositorio y entrar a la carpeta:
 
-Luego se abre http://localhost:8000. Sin completar las claves del `.env` la aplicación funciona en modo demo; con una clave de Qwen (Alibaba Cloud Model Studio) funciona completa.
+   ```powershell
+   git clone https://github.com/MechatronicCoder/chatbot-llm-rag.git
+   cd chatbot-llm-rag
+   ```
+
+2. Crear el archivo de configuración a partir del ejemplo:
+
+   ```powershell
+   Copy-Item .env.example .env      # en macOS o Linux: cp .env.example .env
+   ```
+
+3. Construir y arrancar la aplicación (la primera vez tarda unos minutos):
+
+   ```powershell
+   docker compose up --build
+   ```
+
+4. Abrir http://localhost:8000 para el chat o http://localhost:8000/tienda.html para la tienda. En local no se pide usuario ni clave.
+
+Sin claves, la aplicación funciona en modo demo: responde las preguntas frecuentes, recomienda por contenido y busca en el catálogo, sin el modelo de lenguaje. Para la versión completa se pega una clave de Qwen (Alibaba Cloud Model Studio) en `LLM_API_KEY`, `LLM_2_API_KEY` y `EMBEDDINGS_API_KEY` del `.env` y se repite el paso 3 (ver [Obtener las claves](#obtener-las-claves)).
+
+Para detenerla: `Ctrl+C` y luego `docker compose down`. Sin Docker, también corre con uv o con pip (ver [Instalación y ejecución](#instalación-y-ejecución)).
 
 <!-- Capturas: agregar en docs/img/ y enlazar aquí, por ejemplo:
 ![Chat con panel de logs](docs/img/chat.png) -->
 
 ## Arquitectura
 
+El modelo conversa y decide qué herramienta usar; los datos los pone el código, y cada respuesta se revisa antes de llegar al cliente:
+
 ```mermaid
 flowchart LR
-    U([Cliente en el navegador]) -->|HTTPS| F[Frontend<br/>HTML, CSS, JS]
+    U([Cliente en el navegador]) -->|HTTPS| F[Frontend<br/>chat y tienda]
     F -->|JSON /api| A[API FastAPI]
-    A --> S[Servicio de chat]
-    S --> G[Guardias de seguridad]
-    S --> Q[Clasificador de FAQ<br/>TF-IDF]
-    S --> L[Cliente LLM<br/>qwen-plus, respaldo qwen-flash]
-    L -->|function calling| H[Herramientas]
+    A --> G[Redacción de datos<br/>sensibles y guardias]
+    G --> Q{¿Pregunta<br/>frecuente?}
+    Q -->|sí| FAQ[Respuesta fija<br/>0 tokens]
+    Q -->|no| L[Modelo Qwen<br/>qwen-plus, respaldo qwen-flash]
+    L -->|pide herramientas| H[9 herramientas]
     H --> D[(SQLite<br/>libros, pedidos,<br/>pagos, mensajes)]
-    H --> REC[Recomendador híbrido<br/>contenido + valoración]
-    H --> R[Buscador RAG<br/>MMR]
-    REC --> E[Embeddings por API<br/>Qwen text-embedding-v4]
+    H --> REC[Recomendador híbrido]
+    H --> R[RAG de políticas<br/>MMR]
+    REC --> E[Embeddings<br/>text-embedding-v4]
     R --> E
-    R --> P[[datos/documentos<br/>políticas y manual]]
+    L --> V[Verificación<br/>mundo cerrado]
+    V -.->|corrige una vez| L
+    V --> OK([Respuesta al cliente])
     C[[datos/catalogo.json]] -->|validación y sincronización| D
-    S --> D
-    S --> O[Registro de eventos<br/>consola y JSONL]
 ```
 
-Despliegue:
+| Grupo | Herramientas | Qué hacen |
+|---|---|---|
+| Consultan | `buscar_libros`, `recomendar_libros`, `ficha_libro`, `buscar_politica`, `consultar_pedido` | Leen el catálogo, el recomendador, las políticas o los pedidos del cliente |
+| Actúan | `actualizar_carrito`, `reservar_pedido`, `cancelar_pedido` | Cambian el carrito o el pedido; los montos los calcula el sistema |
+| Derivan | `derivar_a_persona` | Entregan el teléfono, el correo y el horario de atención |
+
+Ninguna herramienta cobra: el cliente paga con el botón «Pagar» de la tarjeta del pedido ([decisión 0013](docs/decisiones/0013-el-cliente-paga-con-un-boton.md)).
+
+Despliegue en Azure:
 
 ```mermaid
 flowchart LR
-    Dev[Merge a main<br/>solo el dueño] --> CI[GitHub Actions: CI<br/>lint, tipos, pruebas, catálogo, imagen]
-    CI -->|si pasa, solo en main| CD[Job de despliegue<br/>login OIDC, environment produccion]
-    CD -->|docker push| ACR[(Azure Container Registry)]
-    CD -->|nueva revisión| ACA[Azure Container Apps<br/>1 réplica, HTTPS]
-    ACR --> ACA
-    ACA --> LA[(Log Analytics)]
-    ACA -->|HTTPS| APIs[API de Qwen en Model Studio]
+    U([Usuario]) -->|HTTPS| ACA
+    subgraph Azure["Azure · East US · creado con Bicep"]
+        ACA[Azure Container Apps<br/>FastAPI, interfaz web y SQLite<br/>0,5 vCPU · 1 GiB · 1 réplica]
+        ACR[(Container Registry)] -->|imagen, con identidad administrada| ACA
+        ACA -->|logs| LA[(Log Analytics)]
+    end
+    ACA -->|API compatible con OpenAI| QW[Qwen en Alibaba Cloud<br/>qwen-plus, qwen-flash,<br/>text-embedding-v4]
+    GH[Push a dev o main] --> CI[CI en GitHub Actions<br/>catálogo, ruff, mypy, pytest 3.12 y 3.13,<br/>imagen Docker y prueba de humo]
+    CI -->|solo main| CD[CD<br/>login OIDC, environment produccion]
+    CD -->|docker push| ACR
+    CD -->|nueva revisión y espera /api/health/ready| ACA
 ```
+
+Al modelo solo llega el texto de la conversación, con las tarjetas y claves ya ocultas.
 
 El detalle de cada componente, el modelo de datos y los eventos del log está en [docs/arquitectura.md](docs/arquitectura.md).
 
@@ -139,7 +177,8 @@ mensaje
   ├─ 4. LLM con herramientas ...................... ruta = directa, herramientas o accion
   │     ├─ recomendar_libros → híbrido ............ ruta = recomendacion
   │     └─ buscar_politica → RAG con MMR .......... ruta = rag
-  └─ 5. cierre: base de datos y evento turno.fin
+  ├─ 5. verificación de mundo cerrado ............ ids, montos, pagos y libros; corrige una vez o responde un mensaje seguro
+  └─ 6. cierre: base de datos y evento turno.fin
 ```
 
 | Ruta | Cuándo ocurre | ¿Usa el LLM? |
@@ -150,7 +189,7 @@ mensaje
 | `directa` | Saludos, preguntas de aclaración (por ejemplo, la edad) o temas ajenos | Sí |
 | `herramientas` | Búsqueda por título, autor o ISBN, fichas y estado de pedidos | Sí |
 | `recomendacion` | El cliente describe lo que busca y el bot recomienda | Sí |
-| `accion` | Reserva, cobro o cancelación de un pedido | Sí |
+| `accion` | Carrito, reserva o cancelación de un pedido | Sí |
 | `rag` | Preguntas sobre políticas o derechos del consumidor | Sí |
 | `demo` | No hay modelo configurado o todos los proveedores fallaron | No |
 
@@ -225,7 +264,7 @@ Para reponer el stock desde el archivo se borra `var/tienda.db` (o el volumen de
 | Lenguaje | Python 3.12 | Ecosistema de IA y de APIs web |
 | API | FastAPI, uvicorn, pydantic | Validación automática y documentación en `/docs` |
 | Configuración y datos | pydantic-settings y modelos pydantic | Un `.env` o un catálogo mal escrito falla al arrancar, con un mensaje claro |
-| Frontend | HTML, CSS y JavaScript con módulos ES | Una sola pantalla de chat, sin paso de compilación |
+| Frontend | HTML, CSS y JavaScript con módulos ES | El chat y la tienda, sin paso de compilación |
 | LLM | Qwen: `qwen-plus` (principal) y `qwen-flash` (respaldo), por API compatible con OpenAI; DeepSeek es opcional | Rápidos, económicos y con function calling; una sola clave para el chat y los embeddings |
 | Embeddings | Qwen `text-embedding-v4` por API | Sin GPU ni modelos locales; imagen liviana |
 | Recomendación | Híbrido: similitud por embeddings o TF-IDF + valoración bayesiana | Entiende lo que se pide y desempata con la opinión de los lectores |
@@ -249,12 +288,17 @@ chatbot-llm-rag/
 │   │   ├── rutas.py          Endpoints públicos y de administración
 │   │   ├── esquemas.py       Modelos de entrada y salida
 │   │   ├── dependencias.py   Estado compartido, token de administración, límite por IP
+│   │   ├── acceso.py         Acceso de la demo: inicio y cierre de sesión, límite de intentos
+│   │   ├── sesiones.py       Sesiones en memoria con vencimiento
 │   │   └── limitador.py      Límite de peticiones con ventana deslizante
 │   ├── catalogo/             Datos del negocio
 │   │   ├── modelo.py         Esquema de un libro y sus validaciones
-│   │   └── carga.py          Carga y validación del catálogo y de la tienda
+│   │   ├── carga.py          Carga y validación del catálogo y de la tienda
+│   │   └── cotizacion.py     Subtotal, envío y total en céntimos
 │   ├── core/                 Transversal
 │   │   ├── config.py         Configuración tipada (lee el .env)
+│   │   ├── claves.py         Hash y verificación de claves (PBKDF2)
+│   │   ├── tarjetas.py       Validación de tarjetas; solo se guardan marca y 4 dígitos
 │   │   ├── isbn.py           ISBN-13: normalización y dígito verificador
 │   │   ├── logs.py           Registro de eventos por turno
 │   │   ├── seguridad.py      Redacción de datos, guardias y validación de salida
@@ -271,6 +315,7 @@ chatbot-llm-rag/
 │   │   ├── catalogo.py       Búsqueda de libros, fichas y categorías
 │   │   ├── tienda.py         Usuarios, pedidos y pagos
 │   │   ├── carrito.py        Carrito del cliente y reserva de todas sus líneas
+│   │   ├── tarjetas.py       Tarjetas guardadas: marca y últimos 4 dígitos
 │   │   └── conversacion.py   Mensajes de cada sesión y métricas
 │   └── servicios/            Lógica del producto
 │       ├── chat.py           El turno completo, paso a paso
@@ -282,6 +327,11 @@ chatbot-llm-rag/
 │       ├── recomendador.py   Recomendador híbrido de libros
 │       ├── esquemas_herramientas.py  Las 9 herramientas que ve el modelo (ninguna cobra)
 │       ├── herramientas.py   Ejecución de las herramientas
+│       ├── medios_de_pago.py Tarjetas escritas en el chat: se guardan y se tapan
+│       ├── verificacion.py   Revisa la respuesta del modelo antes de entregarla
+│       ├── mundo_cerrado.py  Lo que existe en la tienda: catálogo, agotados y alcance
+│       ├── lectura.py        Lectura de la respuesta por cláusulas
+│       ├── problema.py       Lo que devuelve la verificación cuando una respuesta no pasa
 │       └── rag.py            Fragmentación (PDF y Markdown), índice, caché y MMR
 ├── datos/                    Contenido del negocio (se cambia sin tocar código)
 │   ├── tienda.json           Nombre de la tienda, moneda y tarifas de envío
@@ -289,7 +339,7 @@ chatbot-llm-rag/
 │   ├── faq.json              11 FAQs con variaciones y temas críticos
 │   ├── prompt_sistema.md     Instrucciones del librero ({tienda} y {moneda} se completan solos)
 │   └── documentos/           Políticas de la librería (Markdown) y manual del consumidor (PDF)
-├── frontend/                 Interfaz web (ver docs/frontend.md)
+├── frontend/                 Interfaz web: index.html (chat) y tienda.html (tienda); ver docs/frontend.md
 ├── tests/                    Pruebas automáticas, sin red ni claves, con su propio catálogo
 ├── evaluacion/casos.json     Conjunto de evaluación de rutas y recomendaciones
 ├── scripts/                  evaluar.py, validar_catalogo.py y verificar_lineas.py
@@ -346,6 +396,7 @@ En macOS o Linux: `python3.12 -m venv .venv` y `source .venv/bin/activate`.
 ### Comprobar que funciona
 
 - http://localhost:8000: chat, catálogo, pedidos y panel de logs.
+- http://localhost:8000/tienda.html: tienda con las portadas, filtros y ficha de cada libro.
 - http://localhost:8000/docs: documentación interactiva de la API.
 - http://localhost:8000/api/health: estado, modo (real o demo), tienda, documentos y catálogo indexados, y contadores.
 
@@ -526,6 +577,7 @@ Cada decisión importante está documentada con su contexto, las alternativas y 
 - [0011 Acceso de demo con usuario y clave](docs/decisiones/0011-acceso-de-demo.md)
 - [0012 Carrito con montos calculados por el sistema](docs/decisiones/0012-carrito-y-montos-en-centimos.md)
 - [0013 El cliente paga con un botón y la tienda guarda solo marca y 4 dígitos](docs/decisiones/0013-el-cliente-paga-con-un-boton.md)
+- [0014 Mundo cerrado: el bot solo nombra lo que la librería tiene](docs/decisiones/0014-mundo-cerrado.md)
 
 ## Flujo de trabajo del equipo
 
@@ -605,5 +657,6 @@ Proyecto final del curso Diseño e Implementación de Chatbots, Diploma AI Engin
 | Integrante | GitHub |
 |---|---|
 | William Fabián Huamán Huamán | [@MechatronicCoder](https://github.com/MechatronicCoder) |
-| Carlos Cabrera | [@CarlosCabreraCG](https://github.com/CarlosCabreraCG) |
-| (por completar) | [@jesus2829](https://github.com/jesus2829) |
+| Carlos Gabriel Cabrera Gallardo | [@CarlosCabreraCG](https://github.com/CarlosCabreraCG) |
+| Jesús Alcócer Núñez | [@jesus2829](https://github.com/jesus2829) |
+| Heidi Vanessa Murillo Lazaro | [@HeidiMurillo](https://github.com/HeidiMurillo) |
