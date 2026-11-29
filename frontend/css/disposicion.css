@@ -296,3 +296,38 @@
     min-height: 44px;
   }
 }
+
+/* Navegación entre el asistente y la tienda (index.html y tienda.html), en la cabecera negra */
+.navegacion {
+  display: flex;
+  gap: 2px;
+  margin-left: auto;
+  padding: 2px;
+  border: 1px solid var(--color-linea-fuerte);
+  border-radius: var(--radio-pildora);
+}
+
+.navegacion + .vista {
+  margin-left: 0;
+}
+
+.navegacion-enlace {
+  padding: 4px var(--esp-3);
+  border-radius: var(--radio-pildora);
+  color: var(--color-tenue);
+  font-size: var(--texto-s);
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background-color var(--dur-rapida) ease-out,
+    color var(--dur-rapida) ease-out;
+}
+
+.navegacion-enlace:hover {
+  color: var(--color-texto);
+}
+
+.navegacion-enlace[aria-current="page"] {
+  background: var(--color-acento);
+  color: var(--color-sobre-acento);
+}

@@ -1,0 +1,340 @@
+/* Tienda — página de la vitrina (tienda.html): cabecera, filtros y tarjetas de libros.
+   Orden de carga en tienda.html: base, disposicion, tienda, ficha (paleta marfil de base.css). */
+
+/* La página del chat ocupa la pantalla sin desplazarse; la tienda se desplaza normalmente. */
+body.pagina-tienda {
+  display: block;
+  height: auto;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow: visible;
+}
+
+/* La cabecera negra queda fija arriba mientras se recorre la vitrina. */
+.cabecera-tienda {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+
+.tienda {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: var(--esp-5) var(--esp-4) 48px;
+}
+
+/* Portada de la tienda --------------------------------------------------- */
+
+.portada-tienda {
+  padding: 28px var(--esp-5);
+  border: 1px solid var(--color-linea);
+  border-left: 4px solid var(--color-acento);
+  border-radius: var(--radio-l);
+  background:
+    radial-gradient(circle at 88% 15%, rgb(0 194 181 / 0.16), transparent 55%),
+    linear-gradient(135deg, var(--color-panel-alto), var(--color-panel));
+}
+
+.portada-titulo {
+  font-size: clamp(22px, 3vw, 30px);
+  font-weight: 700;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.portada-texto {
+  max-width: 60ch;
+  margin-top: var(--esp-2);
+  color: var(--color-tenue);
+  font-size: var(--texto-l);
+}
+
+/* Filtros ---------------------------------------------------------------- */
+
+.filtros {
+  display: grid;
+  gap: var(--esp-3);
+  margin-top: var(--esp-5);
+}
+
+.filtros-fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-2) var(--esp-3);
+}
+
+.filtros-buscar {
+  flex: 1 1 260px;
+  min-height: 38px;
+  font-size: var(--texto-m);
+}
+
+.filtros-fila .campo-compacto {
+  min-height: 38px;
+}
+
+.filtros-casilla {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-tenue);
+  font-size: var(--texto-s);
+  cursor: pointer;
+}
+
+.categorias {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+}
+
+.chip-categoria {
+  padding: 5px var(--esp-3);
+  border: 1px solid var(--color-linea-fuerte);
+  border-radius: var(--radio-pildora);
+  background: var(--color-superficie);
+  color: var(--color-tenue);
+  font: inherit;
+  font-size: var(--texto-s);
+  text-transform: capitalize;
+  cursor: pointer;
+  transition: border-color var(--dur-rapida) ease-out, color var(--dur-rapida) ease-out;
+}
+
+.chip-categoria:hover {
+  border-color: var(--color-linea-fuerte);
+  color: var(--color-texto);
+}
+
+.chip-categoria[aria-pressed="true"] {
+  border-color: var(--color-acento);
+  background: var(--color-acento);
+  color: var(--color-sobre-acento);
+  font-weight: 600;
+}
+
+.resultado {
+  margin: var(--esp-4) 0 var(--esp-3);
+  color: var(--color-tenue);
+  font-size: var(--texto-s);
+}
+
+/* Tarjetas --------------------------------------------------------------- */
+
+.vitrina {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+  gap: var(--esp-5) var(--esp-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--color-linea);
+  border-top: 3px solid var(--color-acento); /* como las tarjetas de libros del chat */
+  border-radius: var(--radio-m);
+  background: var(--color-superficie);
+  overflow: hidden;
+  transition:
+    border-color var(--dur-rapida) ease-out,
+    box-shadow var(--dur-rapida) ease-out,
+    transform var(--dur-mensaje) var(--curva-salida);
+}
+
+.tarjeta:hover {
+  border-color: var(--color-linea-fuerte);
+  border-top-color: var(--color-acento);
+  box-shadow: 0 6px 18px rgb(21 21 21 / 0.12);
+  transform: translateY(-2px);
+}
+
+.tarjeta-agotada,
+.tarjeta-agotada:hover {
+  border-top-color: var(--color-linea-fuerte);
+}
+
+.tarjeta-abrir {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: var(--color-panel-alto);
+  cursor: pointer;
+}
+
+.portada-marco {
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+}
+
+.portada,
+.ficha-portada {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tarjeta-agotada .portada-marco {
+  filter: grayscale(0.8) opacity(0.7);
+}
+
+.insignia {
+  position: absolute;
+  top: var(--esp-2);
+  left: var(--esp-2);
+  padding: 2px var(--esp-2);
+  border-radius: var(--radio-pildora);
+  font-size: var(--texto-xs);
+  font-weight: 700;
+  color: #fff;
+}
+
+.insignia-disponible {
+  display: none; /* en la tarjeta solo se destacan las excepciones */
+}
+
+.insignia-pocas {
+  background: var(--color-aviso);
+  color: var(--color-texto);
+}
+
+.insignia-agotado {
+  background: var(--color-error);
+}
+
+.tarjeta-cuerpo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--esp-3);
+}
+
+.tarjeta-categoria {
+  color: var(--color-acento-texto);
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.tarjeta-titulo {
+  display: -webkit-box;
+  margin: 2px 0 0;
+  overflow: hidden;
+  font-size: var(--texto-m);
+  font-weight: 650;
+  line-height: 1.3;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.tarjeta-autor {
+  margin: 0;
+  overflow: hidden;
+  color: var(--color-tenue);
+  font-size: var(--texto-s);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.estrellas {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--texto-xs);
+  color: var(--color-tenue);
+}
+
+.estrellas-iconos {
+  color: var(--color-aviso);
+  letter-spacing: 1px;
+}
+
+.tarjeta-pie {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-2);
+  margin-top: auto;
+  padding-top: var(--esp-3);
+}
+
+.tarjeta-precio {
+  font-size: var(--texto-l);
+  font-weight: 700;
+}
+
+.tarjeta-comprar {
+  min-height: 32px;
+  padding: 0 var(--esp-3);
+  font-size: var(--texto-s);
+  text-decoration: none;
+}
+
+.tarjeta-comprar[aria-disabled="true"] {
+  color: var(--color-tenue);
+  cursor: not-allowed;
+}
+
+/* Tapa generada cuando el libro no tiene portada o la imagen no carga: colores de
+   tela de encuadernación, oscuros para que el texto marfil se lea (AA). */
+.tapa {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  padding: var(--esp-4) var(--esp-3);
+  color: #eee3cc;
+  text-align: left;
+}
+
+.tapa-titulo {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.tapa-autor {
+  font-size: var(--texto-s);
+  opacity: 0.85;
+}
+
+.tapa-tono-0 { background: linear-gradient(160deg, #2b2b2b, #151515); }
+.tapa-tono-1 { background: linear-gradient(160deg, #6e2b2b, #3a1616); }
+.tapa-tono-2 { background: linear-gradient(160deg, #1f5c56, #0f2e2b); }
+.tapa-tono-3 { background: linear-gradient(160deg, #6b4a24, #36250f); }
+.tapa-tono-4 { background: linear-gradient(160deg, #3d3462, #1e1a33); }
+.tapa-tono-5 { background: linear-gradient(160deg, #2f4a3a, #16241c); }
+
+@media (max-width: 599.98px) {
+  .tienda {
+    padding: var(--esp-4) var(--esp-4) 40px;
+  }
+
+  .vitrina {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--esp-3);
+  }
+
+  .tarjeta-pie {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tarjeta,
+  .tarjeta:hover {
+    transform: none;
+    transition: none;
+  }
+}
