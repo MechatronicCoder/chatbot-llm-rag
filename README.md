@@ -16,25 +16,26 @@ Demo publicada: https://chatbotrag-app.blueriver-085a7487.eastus.azurecontainera
 1. [Problema y propuesta](#problema-y-propuesta)
 2. [Qué hace y qué no hace](#qué-hace-y-qué-no-hace)
 3. [Inicio rápido](#inicio-rápido)
-4. [Arquitectura](#arquitectura)
-5. [Recorrido de un mensaje](#recorrido-de-un-mensaje)
-6. [Recomendación de libros](#recomendación-de-libros)
-7. [Catálogo de libros](#catálogo-de-libros)
-8. [Stack tecnológico](#stack-tecnológico)
-9. [Estructura del repositorio](#estructura-del-repositorio)
-10. [Instalación y ejecución](#instalación-y-ejecución)
-11. [Configuración](#configuración)
-12. [Ejemplos de uso](#ejemplos-de-uso)
-13. [API](#api)
-14. [Pruebas y calidad](#pruebas-y-calidad)
-15. [Evaluación](#evaluación)
-16. [Seguridad](#seguridad)
-17. [Despliegue en Azure](#despliegue-en-azure)
-18. [Integración y despliegue continuo](#integración-y-despliegue-continuo)
-19. [Decisiones técnicas](#decisiones-técnicas)
-20. [Flujo de trabajo del equipo](#flujo-de-trabajo-del-equipo)
-21. [Solución de problemas](#solución-de-problemas)
-22. [Equipo](#equipo)
+4. [Capturas](#capturas)
+5. [Arquitectura](#arquitectura)
+6. [Recorrido de un mensaje](#recorrido-de-un-mensaje)
+7. [Recomendación de libros](#recomendación-de-libros)
+8. [Catálogo de libros](#catálogo-de-libros)
+9. [Stack tecnológico](#stack-tecnológico)
+10. [Estructura del repositorio](#estructura-del-repositorio)
+11. [Instalación y ejecución](#instalación-y-ejecución)
+12. [Configuración](#configuración)
+13. [Ejemplos de uso](#ejemplos-de-uso)
+14. [API](#api)
+15. [Pruebas y calidad](#pruebas-y-calidad)
+16. [Evaluación](#evaluación)
+17. [Seguridad](#seguridad)
+18. [Despliegue en Azure](#despliegue-en-azure)
+19. [Integración y despliegue continuo](#integración-y-despliegue-continuo)
+20. [Decisiones técnicas](#decisiones-técnicas)
+21. [Flujo de trabajo del equipo](#flujo-de-trabajo-del-equipo)
+22. [Solución de problemas](#solución-de-problemas)
+23. [Equipo](#equipo)
 
 ## Problema y propuesta
 
@@ -108,8 +109,23 @@ Sin claves, la aplicación funciona en modo demo: responde las preguntas frecuen
 
 Para detenerla: `Ctrl+C` y luego `docker compose down`. Sin Docker, también corre con uv o con pip (ver [Instalación y ejecución](#instalación-y-ejecución)).
 
-<!-- Capturas: agregar en docs/img/ y enlazar aquí, por ejemplo:
-![Chat con panel de logs](docs/img/chat.png) -->
+## Capturas
+
+Recomendación con presupuesto: el cliente describe lo que busca y el librero ofrece libros del catálogo con stock, precio y valoración, como tarjetas que se eligen con un clic.
+
+![Recomendación de tres novelas de fantasía épica de menos de S/ 100, con tarjetas «Lo quiero»](docs/img/recomendacion.png)
+
+Carrito: el sistema calcula el subtotal, el envío y el total, y el cliente paga con el botón «Pagar» de la tarjeta del pedido.
+
+![Carrito con dos libros, envío gratis a Lima y botón Pagar](docs/img/carrito.png)
+
+Tienda (`tienda.html`): todos los libros con su portada, búsqueda, filtros por categoría, disponibilidad y ficha; «Comprar» abre el chat con el ISBN del libro.
+
+![Tienda con las portadas de los libros, filtros y etiquetas de agotado y últimas unidades](docs/img/tienda.jpg)
+
+Vista de programador: el panel del cliente con sus pedidos y el catálogo, y el log de cada turno en vivo (ruta, herramientas, modelo, tokens y latencia).
+
+![Vista de programador con el panel del cliente y el log del turno](docs/img/programador.png)
 
 ## Arquitectura
 
